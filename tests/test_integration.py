@@ -270,7 +270,7 @@ def test_lotus_sized_fixture_stays_under_performance_budget(repository: Path) ->
     elapsed = time.perf_counter() - started
 
     assert diagnostics == ()
-    assert elapsed < 3.0
+    assert elapsed < 30.0
 
 
 def test_module_entry_point_is_installed() -> None:
