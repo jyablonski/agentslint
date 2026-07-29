@@ -54,6 +54,7 @@ jobs:
 
   build:
     name: Build distribution
+    if: ${{ github.event_name == 'pull_request' }} # this also runs on deploy
     needs: [test, quality]
     runs-on: ubuntu-latest
     steps:
