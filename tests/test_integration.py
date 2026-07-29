@@ -187,7 +187,7 @@ def test_ci_cd_workflow_separates_quality_and_release_gated_deployment() -> None
     assert data["jobs"]["build"]["needs"] == ["test", "quality"]
     setup_uv_steps = [
         step
-        for job in ("test", "quality", "build")
+        for job in ("test", "quality", "build", "deploy")
         for step in data["jobs"][job]["steps"]
         if step.get("uses", "").startswith("astral-sh/setup-uv@")
     ]
@@ -211,6 +211,7 @@ def test_ci_cd_workflow_separates_quality_and_release_gated_deployment() -> None
     assert deploy["needs"] == "build"
     assert deploy["permissions"]["contents"] == "write"
     assert deploy["permissions"]["id-token"] == "write"
+    assert deploy["env"]["GH_REPO"] == "${{ github.repository }}"
     assert "refs/tags/v" in deploy["if"]
     assert any(
         step.get("uses", "").startswith("pypa/gh-action-pypi-publish@") for step in deploy["steps"]
