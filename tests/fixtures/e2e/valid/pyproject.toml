@@ -1,0 +1,4 @@
+[project]
+name = "valid-agents-fixture"
+version = "0.0.0"
+dependencies = ["pytest"]

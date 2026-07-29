@@ -1,0 +1,77 @@
+name: Feature request
+description: Propose a resolver, reference type, integration, or workflow improvement.
+title: "[Feature] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        agentslint favors static, read-only checks that can be proven from repository content. Concrete examples help determine whether a proposal fits that boundary.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for a similar proposal.
+          required: true
+        - label: This request does not require agentslint to execute documented commands or application
+            code.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Command resolver
+        - Path, link, or Markdown extraction
+        - Tool declaration inventory
+        - Configuration
+        - CLI or output format
+        - CI or pre-commit integration
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case
+      description: What real AGENTS.md instruction cannot be validated today, and what repository drift
+        should agentslint catch?
+      placeholder: |
+        AGENTS.md contains:
+          Run `example verify api`.
+
+        The repository declares valid tasks in:
+          example.toml
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Describe valid, invalid, and ambiguous cases and the diagnostic you would expect.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Static evidence
+      description: Which tracked files or manifests allow agentslint to resolve this without executing
+        a command, importing code, or using the network?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Explain current workarounds, narrower checks, or syntax that could make the instruction
+        unambiguous.
+    validations:
+      required: false

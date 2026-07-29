@@ -1,0 +1,88 @@
+name: Bug report
+description: Report an incorrect diagnostic, missed reference, crash, or integration problem.
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve agentslint. Please reduce the report to the smallest safe repository example you can share. Remove secrets and private source content from all logs and snippets.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for the same behavior.
+          required: true
+        - label: I removed secrets, credentials, and private repository content from this report.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: agentslint version
+      description: Provide the installed or pinned package version.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include Python version, operating system, installation method, and whether the target
+        is a Git worktree.
+      placeholder: "Python 3.12, Ubuntu 24.04, uvx, Git worktree"
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: Provide the exact command and flags used.
+      render: shell
+      placeholder: agentslint check . --strict
+    validations:
+      required: true
+
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Minimal repository example
+      description: Show the relevant AGENTS.md excerpt, directory tree, and manifest fragments. A small
+        public reproduction repository is also welcome.
+      placeholder: |
+        AGENTS.md:
+          Run `example check`.
+
+        Repository:
+          AGENTS.md
+          example.toml
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the complete diagnostic or traceback after removing sensitive content.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Explain what agentslint should have resolved or reported instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add anything relevant about project layout, scope markers, configuration, or CI behavior.
+    validations:
+      required: false

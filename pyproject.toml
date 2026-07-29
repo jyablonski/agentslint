@@ -1,0 +1,94 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentslint"
+version = "0.1.0"
+description = "Validate referential integrity in AGENTS.md files"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["agents", "agents-md", "documentation", "lint", "static-analysis"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "markdown-it-py>=4,<5",
+    "pyyaml>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/jyablonski/agentslint"
+Repository = "https://github.com/jyablonski/agentslint"
+Issues = "https://github.com/jyablonski/agentslint/issues"
+
+[project.scripts]
+agentslint = "agentslint.cli:main"
+
+[tool.agentslint]
+exclude = [
+    ".git/**",
+    ".venv/**",
+    "**/.venv/**",
+    "node_modules/**",
+    "**/node_modules/**",
+    "tests/fixtures/**",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+]
+local = [
+    "pre-commit>=4.6,<5",
+    "ruff>=0.16.0",
+    "ty>=0.0.63",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--cov=src",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-fail-under=95",
+    "--color=yes",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ty.environment]
+extra-paths = ["tests"]
+
+[tool.yamlfix]
+explicit_start = false
+line_length = 100
+preserve_quotes = true
+sequence_style = "keep_style"
+whitelines = 1
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentslint"]
