@@ -8,6 +8,8 @@ A tool to keep `AGENTS.md` instructions honest as the repository changes.
 services/api/AGENTS.md:18: error[path-exists]: path does not exist: src/legacy.py
 services/web/AGENTS.md:27: error[npm-script]: npm script does not exist in services/web/package.json: verify
 AGENTS.md:42: warning[scope-ambiguous]: make command has multiple applicable Makefiles: services/api/Makefile, services/web/Makefile
+
+agentslint: checked 3 instruction files; 2 errors, 1 warning
 ```
 
 The validator reads repository content but never executes commands from `AGENTS.md`, imports application code, installs project dependencies, or accesses external URLs.
@@ -45,8 +47,9 @@ uv tool install agentslint
 
 Then run:
 
-```bash
-agentslint check .
+```console
+$ agentslint check .
+agentslint: checked 1 instruction file; no issues found
 ```
 
 ## Quick start

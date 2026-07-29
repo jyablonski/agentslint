@@ -61,8 +61,7 @@ def resolve_example(
     reference: Reference,
     workspace: Workspace,
     tokens: list[str],
-) -> tuple[Diagnostic, ...]:
-    ...
+) -> tuple[Diagnostic, ...]: ...
 ```
 
 Follow these rules:
