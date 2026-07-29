@@ -77,7 +77,7 @@ jobs:
 
   deploy:
     name: Publish release
-    needs: build
+    needs: [test, quality]
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     env:

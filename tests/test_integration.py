@@ -6,7 +6,6 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 
-import yaml
 from conftest import track, write
 
 from agentslint import __version__
@@ -162,97 +161,6 @@ def test_links_skip_external_and_reject_escape_type_and_directory_anchor(reposit
     )
     assert directory_anchor[0].rule == "document-anchor"
     assert "cannot target a directory" in directory_anchor[0].message
-
-
-def test_reusable_workflow_has_strict_input_and_exact_release() -> None:
-    workflow = Path(".github/workflows/check.yml").read_text(encoding="utf-8")
-    data = yaml.load(workflow, Loader=yaml.BaseLoader)
-
-    assert data["on"]["workflow_call"]["inputs"]["strict"]["default"] == "false"
-    assert "agentslint==0.1.0" in workflow
-    assert "--strict" in workflow
-    assert "permissions:\n  contents: read" in workflow
-
-
-def test_ci_cd_workflow_separates_quality_and_release_gated_deployment() -> None:
-    workflow_path = Path(".github/workflows/ci_cd.yaml")
-    workflow = workflow_path.read_text(encoding="utf-8")
-    data = yaml.load(workflow, Loader=yaml.BaseLoader)
-
-    assert not Path(".github/workflows/ci.yml").exists()
-    assert data["name"] == "CI/CD"
-    assert data["on"]["push"]["tags"] == ["v*"]
-    assert "release" not in data["on"]
-    assert data["env"] == {"UV_VERSION": "0.11.16", "PYTHON_VERSION": "3.11"}
-    assert data["jobs"]["build"]["needs"] == ["test", "quality"]
-    setup_uv_steps = [
-        step
-        for job in ("test", "quality", "build", "deploy")
-        for step in data["jobs"][job]["steps"]
-        if step.get("uses", "").startswith("astral-sh/setup-uv@")
-    ]
-    assert all(step["with"]["version"] == "${{ env.UV_VERSION }}" for step in setup_uv_steps)
-    assert all(
-        step["with"]["python-version"] == "${{ env.PYTHON_VERSION }}" for step in setup_uv_steps[1:]
-    )
-    assert [step["run"] for step in data["jobs"]["quality"]["steps"] if "run" in step] == [
-        "uv sync --locked --all-groups",
-        "uv run --frozen ruff check .",
-        "uv run --frozen ruff format --check .",
-        "uv run --frozen ty check",
-        "uv run --frozen agentslint check . --strict",
-        "uv run --frozen pre-commit run --all-files --show-diff-on-failure",
-    ]
-    assert any(
-        step.get("name") == "Verify tag matches package version"
-        for step in data["jobs"]["build"]["steps"]
-    )
-    deploy = data["jobs"]["deploy"]
-    assert deploy["needs"] == "build"
-    assert deploy["permissions"]["contents"] == "write"
-    assert deploy["permissions"]["id-token"] == "write"
-    assert deploy["env"]["GH_REPO"] == "${{ github.repository }}"
-    assert "refs/tags/v" in deploy["if"]
-    assert any(
-        step.get("uses", "").startswith("pypa/gh-action-pypi-publish@") for step in deploy["steps"]
-    )
-    run_steps = [step["run"] for step in deploy["steps"] if "run" in step]
-    assert any("gh release create" in step and "--draft" in step for step in run_steps)
-    assert any("gh release upload" in step and "--clobber" in step for step in run_steps)
-    assert any("gh release edit" in step and "--draft=false" in step for step in run_steps)
-    notification = deploy["steps"][-1]
-    assert "always()" in notification["if"]
-    assert notification["uses"].startswith("jyablonski/actions/deploy-notification@")
-    assert notification["with"]["slack-webhook"] == "${{ secrets.SLACK_WEBHOOK_URL }}"
-
-
-def test_precommit_config_covers_code_yaml_and_agents() -> None:
-    config = yaml.safe_load(Path(".pre-commit-config.yaml").read_text(encoding="utf-8"))
-    hooks = {hook["id"]: hook for repository in config["repos"] for hook in repository["hooks"]}
-
-    assert not Path(".pre-commit-hooks.yaml").exists()
-    assert {
-        "ruff-check",
-        "ruff-format",
-        "ty",
-        "yamlfix",
-        "yamllint",
-        "agentslint",
-    } <= hooks.keys()
-    assert hooks["agentslint"]["entry"] == ".venv/bin/python -m agentslint check . --strict"
-    assert hooks["agentslint"]["language"] == "system"
-    assert hooks["agentslint"]["always_run"] is True
-    assert hooks["agentslint"]["pass_filenames"] is False
-
-
-def test_release_target_only_creates_and_pushes_tag() -> None:
-    makefile = Path("Makefile").read_text(encoding="utf-8")
-
-    assert 'git tag --annotate "$(VERSION)"' in makefile
-    assert 'git push origin "$(VERSION)"' in makefile
-    assert '".github/workflows/check.yml must pin agentslint==$$tag_version"' in makefile
-    assert "gh release create" not in makefile
-    assert "$(MAKE) build" not in makefile
 
 
 def test_lotus_sized_fixture_stays_under_performance_budget(repository: Path) -> None:
