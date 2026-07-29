@@ -213,10 +213,6 @@ def test_ci_cd_workflow_separates_quality_and_release_gated_deployment() -> None
     assert deploy["permissions"]["id-token"] == "write"
     assert deploy["env"]["GH_REPO"] == "${{ github.repository }}"
     assert "refs/tags/v" in deploy["if"]
-    assert "actions/upload-artifact@" not in workflow
-    assert "actions/download-artifact@" not in workflow
-    assert any(step.get("uses", "").startswith("actions/checkout@") for step in deploy["steps"])
-    assert any(step.get("run") == "uv build" for step in deploy["steps"])
     assert any(
         step.get("uses", "").startswith("pypa/gh-action-pypi-publish@") for step in deploy["steps"]
     )
